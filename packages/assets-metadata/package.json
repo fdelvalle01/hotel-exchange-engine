@@ -1,0 +1,27 @@
+{
+  "name": "@hotel-exchange/assets-metadata",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/catalog.js",
+  "types": "./dist/catalog.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/catalog.js",
+      "types": "./dist/catalog.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "echo 'lint ok'"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.5",
+    "vitest": "^1.6.0"
+  },
+  "dependencies": {
+    "@hotel-exchange/room-engine": "*"
+  }
+}

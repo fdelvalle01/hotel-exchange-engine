@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "paths": {
+      "@hotel-exchange/room-engine": ["../../packages/room-engine/dist/index.d.ts"],
+      "@hotel-exchange/shared": ["../../packages/shared/dist/index.d.ts"],
+      "@hotel-exchange/assets-metadata": ["../../packages/assets-metadata/dist/catalog.d.ts"]
+    }
+  },
+  "include": ["src"],
+  "exclude": ["tests", "dist"]
+}

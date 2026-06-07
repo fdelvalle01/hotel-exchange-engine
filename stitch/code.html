@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Habbo Hotel - Main Lobby</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-on-surface": "#303031",
+                        "on-secondary-container": "#643900",
+                        "on-surface-variant": "#c2c7ce",
+                        "on-secondary-fixed": "#2c1600",
+                        "secondary": "#ffc080",
+                        "tertiary-fixed-dim": "#76d6d5",
+                        "inverse-surface": "#e3e2e2",
+                        "surface-tint": "#a7caf0",
+                        "surface-container-low": "#1b1c1c",
+                        "surface-container": "#1f2020",
+                        "secondary-container": "#fe9800",
+                        "tertiary-container": "#003131",
+                        "on-secondary-fixed-variant": "#693c00",
+                        "on-tertiary-container": "#3ca1a0",
+                        "primary-fixed-dim": "#a7caf0",
+                        "surface-container-highest": "#343535",
+                        "background": "#121414",
+                        "surface-container-lowest": "#0d0e0f",
+                        "inverse-primary": "#3f6183",
+                        "on-primary-fixed-variant": "#26496a",
+                        "secondary-fixed-dim": "#ffb86f",
+                        "on-surface": "#e3e2e2",
+                        "on-tertiary-fixed-variant": "#004f4f",
+                        "on-primary": "#083352",
+                        "surface": "#121414",
+                        "on-error-container": "#ffdad6",
+                        "secondary-fixed": "#ffdcbd",
+                        "primary": "#a7caf0",
+                        "surface-dim": "#121414",
+                        "on-background": "#e3e2e2",
+                        "surface-container-high": "#292a2a",
+                        "outline": "#8c9198",
+                        "error": "#ffb4ab",
+                        "tertiary": "#76d6d5",
+                        "surface-bright": "#383939",
+                        "on-tertiary": "#003737",
+                        "on-primary-container": "#7395b9",
+                        "primary-container": "#002d4c",
+                        "outline-variant": "#42474e",
+                        "primary-fixed": "#cfe5ff",
+                        "error-container": "#93000a",
+                        "tertiary-fixed": "#93f2f2",
+                        "on-error": "#690005",
+                        "on-primary-fixed": "#001d34",
+                        "surface-variant": "#343535",
+                        "on-secondary": "#4a2800",
+                        "on-tertiary-fixed": "#002020"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0px",
+                        "lg": "0px",
+                        "xl": "0px",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-md": "16px",
+                        "margin-sm": "8px",
+                        "unit": "4px",
+                        "gutter": "4px",
+                        "window-padding": "12px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Arimo"],
+                        "button-text": ["Arimo"],
+                        "body-md": ["Arimo"],
+                        "label-sm": ["Arimo"],
+                        "headline-md": ["Arimo"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["18px", {"lineHeight": "24px", "letterSpacing": "0px", "fontWeight": "700"}],
+                        "button-text": ["12px", {"lineHeight": "14px", "fontWeight": "700"}],
+                        "body-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0px", "fontWeight": "400"}],
+                        "label-sm": ["10px", {"lineHeight": "12px", "letterSpacing": "1px", "fontWeight": "700"}],
+                        "headline-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0px", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            background-color: #121414;
+            color: #e3e2e2;
+            overflow: hidden;
+            font-family: 'Arimo', sans-serif;
+            image-rendering: pixelated;
+        }
+
+        /* Pixel-Art Bevel Styles */
+        .pixel-window {
+            border-left: 1px solid #ffffff;
+            border-top: 1px solid #ffffff;
+            border-right: 2px solid #000000;
+            border-bottom: 2px solid #000000;
+        }
+
+        .pixel-inset {
+            border-left: 2px solid #000000;
+            border-top: 2px solid #000000;
+            border-right: 1px solid #ffffff;
+            border-bottom: 1px solid #ffffff;
+        }
+
+        .pixel-button {
+            background-color: #ff9800;
+            border-left: 1px solid #ffffff;
+            border-top: 1px solid #ffffff;
+            border-right: 2px solid #000000;
+            border-bottom: 2px solid #000000;
+            transition: transform 0.1s;
+        }
+
+        .pixel-button:active {
+            border-left: 2px solid #000000;
+            border-top: 2px solid #000000;
+            border-right: 1px solid #ffffff;
+            border-bottom: 1px solid #ffffff;
+            transform: translateY(1px);
+        }
+
+        .isometric-canvas {
+            perspective: 1000px;
+            background: linear-gradient(45deg, #1f2020 25%, transparent 25%), 
+                        linear-gradient(-45deg, #1f2020 25%, transparent 25%), 
+                        linear-gradient(45deg, transparent 75%, #1f2020 75%), 
+                        linear-gradient(-45deg, transparent 75%, #1f2020 75%);
+            background-size: 40px 40px;
+            background-color: #121414;
+        }
+
+        .habbo-avatar {
+            box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+        }
+
+        .zebra-row:nth-child(even) {
+            background-color: #1f2020;
+        }
+        .zebra-row:nth-child(odd) {
+            background-color: #292a2a;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col overflow-hidden select-none">
+<!-- Top Navigation Bar -->
+<header class="bg-surface-container text-tertiary flex justify-between items-center w-full px-margin-md h-12 z-50 border-b-2 border-outline-variant shrink-0">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-icon="hotel">hotel</span>
+<h1 class="text-headline-md font-headline-md font-bold text-primary">Habbo Hotel</h1>
+<span class="ml-4 text-label-sm font-label-sm text-on-surface-variant">Main Lobby</span>
+</div>
+<div class="flex items-center gap-4">
+<span class="text-label-sm font-label-sm bg-tertiary-container text-on-tertiary-container px-2 py-1 border border-tertiary/20">CONNECTED</span>
+</div>
+</header>
+<div class="flex flex-1 overflow-hidden">
+<!-- Left Navigation Menu -->
+<nav class="w-20 bg-surface-container-lowest border-r-2 border-outline-variant flex flex-col items-center py-4 z-40 shrink-0">
+<button class="flex flex-col items-center justify-center text-on-surface-variant p-2 hover:bg-surface-container-highest transition-colors w-full h-16">
+<span class="material-symbols-outlined" data-icon="explore">explore</span>
+<span class="text-[10px] font-bold mt-1">Navigator</span>
+</button>
+<button class="flex flex-col items-center justify-center bg-secondary text-on-secondary p-2 border-t-2 border-l-2 border-white border-b-2 border-r-2 border-black w-[72px] h-16 mx-auto my-2 shadow-md cursor-pointer" onclick="document.getElementById('inventoryModal').style.display='block'">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+<span class="text-[10px] font-bold mt-1">Inventory</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant p-2 hover:bg-surface-container-highest transition-colors w-full h-16">
+<span class="material-symbols-outlined" data-icon="shopping_cart">shopping_cart</span>
+<span class="text-[10px] font-bold mt-1">Shop</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant p-2 hover:bg-surface-container-highest transition-colors w-full h-16" onclick="toggleNav()">
+<span class="material-symbols-outlined" data-icon="account_circle">account_circle</span>
+<span class="text-[10px] font-bold mt-1">Me</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant p-2 hover:bg-surface-container-highest transition-colors w-full h-16">
+<span class="material-symbols-outlined" data-icon="group">group</span>
+<span class="text-[10px] font-bold mt-1">Friends</span>
+</button>
+</nav>
+<!-- Main Game Canvas Area -->
+<main class="relative flex-grow isometric-canvas flex items-center justify-center overflow-hidden">
+<!-- Isometric World Placeholder -->
+<div class="relative w-[1000px] h-[600px] transform rotateX-45">
+<!-- Furniture 1: Sofa -->
+<div class="absolute top-1/4 left-1/3 w-32 h-16 bg-[#2ecc71] pixel-window" style="transform: skewY(26.5deg);">
+<div class="absolute -top-8 left-0 w-32 h-8 bg-[#27ae60] pixel-window"></div>
+</div>
+<!-- Furniture 2: Table -->
+<div class="absolute top-1/2 left-1/2 w-20 h-20 bg-[#d35400] pixel-window" style="transform: skewY(-26.5deg);">
+<div class="absolute -top-4 left-0 w-20 h-4 bg-[#e67e22] pixel-window"></div>
+</div>
+<!-- Avatar -->
+<div class="absolute bottom-1/4 left-1/3 flex flex-col items-center">
+<div class="text-white text-[10px] bg-black/50 px-2 mb-1">trader</div>
+<div class="w-8 h-8 rounded-full bg-yellow-400 border-2 border-black habbo-avatar"></div>
+</div>
+</div>
+<!-- Inventory Modal (Overlay) -->
+<div class="absolute top-20 left-20 w-[480px] bg-surface-container-high pixel-window z-50 shadow-2xl" id="inventoryModal">
+<!-- Window Header -->
+<div class="h-8 bg-primary-container flex justify-between items-center px-2 cursor-move">
+<span class="text-label-sm font-label-sm text-primary tracking-wider font-bold">INVENTORY</span>
+<button class="pixel-button px-2 py-0.5 bg-error text-white text-[10px]" onclick="document.getElementById('inventoryModal').style.display='none'">Close</button>
+</div>
+<!-- Window Content -->
+<div class="p-4 grid grid-cols-2 gap-4 max-h-[400px] overflow-y-auto">
+<!-- Item 1 -->
+<div class="pixel-inset bg-surface-container p-2 flex flex-col">
+<div class="flex justify-between items-start mb-2">
+<div class="w-12 h-12 bg-surface-container-highest flex items-center justify-center pixel-inset">
+<img alt="Sofa" class="w-10 h-10" data-alt="A pixel art representation of a green leather sofa with chunky cushions, designed in an isometric perspective to fit within a retro virtual hotel game interface. The item is displayed as a thumbnail against a dark, recessed background, emphasizing its lo-fi aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBZzsVmrQVTmOnHPwJCDhYhqR0Dwd1Wg9CifrH6zuVP9MPTLz9tOsEpvfhtRFlV_S30GY9TAqoHjdWhp4FE6Zs1pVDg5fht4gv2wtuCiE0_2r943wGnLOQgNh09M4eyYVaiPlXs8Pu_UisdtFBw06083qaGzCwZ8ZZ-oXnPAet7X1Bb_s1-dje7nNfUKujznic3ympqUC3mltyJ0HW2ep-y9OgvROWLw67kVM1BbzJDvoqX-2mA96nS8QzJp8c7A_hkqjycvM_u9Cjv"/>
+</div>
+<span class="text-secondary font-bold text-label-sm">x1</span>
+</div>
+<h3 class="text-on-surface font-bold text-[11px] leading-tight">Green Leather Sofa</h3>
+<p class="text-on-surface-variant text-[9px] mb-2">3x1 SEAT BLOCKS</p>
+<button class="pixel-button w-full py-1 text-on-primary font-bold text-button-text">Place</button>
+</div>
+<!-- Item 2 -->
+<div class="pixel-inset bg-surface-container p-2 flex flex-col">
+<div class="flex justify-between items-start mb-2">
+<div class="w-12 h-12 bg-surface-container-highest flex items-center justify-center pixel-inset">
+<img alt="Table" class="w-10 h-10" data-alt="A retro pixel art coffee table crafted from dark wood, depicted in an isometric 2D style. The thumbnail view shows simple geometric shapes and strong outlines consistent with early 2000s social web game graphics, placed inside a small UI inventory slot." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCKl6HBAGpbAIH77IzSw7e6YJZMnw6pKROud2K_Ytdovfjjw3iG9H3GmY9PnTsRtgl_rLzotgMzzwKBvwmI0spBsa_NW0S4u8qxuUUyqhbvYmaMsNkx0_rVF4xuP6wNZGvOIWXoVhxU5ayUqLH7AzT0WV1JFFeQI3yy0_53io01_7RpwaZQntjSMD7eARV7AKNJ-iYn8vEBh9Edy9oD253TLE5IpLpcgzeQC8b1eXuyxi1G58pNxaZJeB4KnDcNrZ1KE6d2QN5lpOHp"/>
+</div>
+<span class="text-secondary font-bold text-label-sm">x1</span>
+</div>
+<h3 class="text-on-surface font-bold text-[11px] leading-tight">Dark Wood Table</h3>
+<p class="text-on-surface-variant text-[9px] mb-2">2x2 BLOCKS</p>
+<button class="pixel-button w-full py-1 text-on-primary font-bold text-button-text">Place</button>
+</div>
+<!-- Item 3 -->
+<div class="pixel-inset bg-surface-container p-2 flex flex-col">
+<div class="flex justify-between items-start mb-2">
+<div class="w-12 h-12 bg-surface-container-highest flex items-center justify-center pixel-inset">
+<img alt="Chair" class="w-10 h-10" data-alt="A pixelated red executive chair with an isometric profile, featuring chunky armrests and a high back. This item sprite is styled for a digital social lobby game, showing clear aliasing and a high-contrast color palette, encased in a dark UI frame." src="https://lh3.googleusercontent.com/aida-public/AB6AXuANzKXtVir-FbmfUISWS-c5RfU8U1SrQCAb7pHIGcAlIPZc4EeQKQB_PidW0PJV1cgb5pvA7jbebDr7jkxMURbyp60S13i7vP9rQaXsw3eQhAtaxBXHedGGEqVKvebjUM4YriF1PEmowcQGkbvX06BtE4DfQUjhr3A1zh76wgTZa_2CHwrjGyhDxTwCw2iZeYk5LvwNBbRe2dLBs1AsTXb-t2HDyii0sGA3H_RMbab_4_E6s3AIkKgcu8eziB97kARRERd2LJNG2nH3"/>
+</div>
+<span class="text-secondary font-bold text-label-sm">x1</span>
+</div>
+<h3 class="text-on-surface font-bold text-[11px] leading-tight">Red Executive Chair</h3>
+<p class="text-on-surface-variant text-[9px] mb-2">1x1 SEAT BLOCKS</p>
+<button class="pixel-button w-full py-1 text-on-primary font-bold text-button-text">Place</button>
+</div>
+<!-- Item 4 -->
+<div class="pixel-inset bg-surface-container p-2 flex flex-col">
+<div class="flex justify-between items-start mb-2">
+<div class="w-12 h-12 bg-surface-container-highest flex items-center justify-center pixel-inset">
+<img alt="Lamp" class="w-10 h-10" data-alt="A minimalist pixel art lamp or decorative object for a virtual room, featuring a geometric design and vibrant orange accents. The isometric view and blocky construction match the nostalgic lofi aesthetic of retro browser games, presented as a draggable inventory item." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBvBobzWxR08s0fGrTzbGzx2aPkp---BlLbKoZWEO_yFAvYKUm2oMe5lqDroWvFeCnh3diXTNNTSXy7sONP3k69w5nVD5jyUZO8-plZ_ys7csucg36PcDKOwOdJAjRTZ3NtYT1mBlhYVrLZdn489hMSWPAC9lxja6PMMLdZbBgYM_4GPOGHaaY7CuCxrb-iVzENKC06vAMFR8M20hJQ9YiN9L4DANHMYeQPchumyDWdKvS-gBF9LOfKLeNRg-jBh3zJqf03XhEc4OId"/>
+</div>
+<span class="text-secondary font-bold text-label-sm">x1</span>
+</div>
+<h3 class="text-on-surface font-bold text-[11px] leading-tight">Silo Medium Table</h3>
+<p class="text-on-surface-variant text-[9px] mb-2">2x2 STACK BLOCKS</p>
+<button class="pixel-button w-full py-1 text-on-primary font-bold text-button-text">Place</button>
+</div>
+</div>
+</div>
+<!-- Right Sidebar - Profile Widget -->
+<aside class="absolute right-4 top-4 w-64 z-40 bg-surface-container-high pixel-window hidden" id="navDrawer">
+<div class="p-4 border-b-2 border-outline-variant bg-surface-container-highest flex items-center gap-3">
+<div class="w-12 h-12 bg-secondary rounded-full border-2 border-white flex items-center justify-center overflow-hidden">
+<img alt="User Pixel Avatar" class="w-10 h-10" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCHnJ_y2xPP9MSaZHKdUxYi-5yOKdFCjFXhwDNQ-ddoiuQHlN51i_MN4zmRe188s2zpaBp3yUu89URZgh4QcGQlpICt0Jzy5jEym72_gG_WvQ6d2TicwVSKpnSxPPg9Lo5sYnEgliqVeUMKg5Vl5q_ozDfQJXlyVolrAGuYlJAmf61hMQtDBnjMZ3PZNeBqugDfesz6SHtiX7Nq_wtC7KTDX9fzJ2-PYhI9O7OFBs7fE7vLXgrtO6vlZJzqnIUTBDYrD4FhKv5dU9cf"/>
+</div>
+<div class="flex-grow">
+<h2 class="text-headline-md font-headline-md text-primary leading-none">LittlerMin</h2>
+<p class="text-body-md font-body-md text-secondary">Level 8</p>
+<div class="w-full h-2 bg-surface-container mt-1 pixel-inset">
+<div class="h-full bg-secondary" style="width: 65%;"></div>
+</div>
+</div>
+</div>
+<nav class="flex flex-col py-2">
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface hover:bg-surface-variant group" href="#">
+<span class="material-symbols-outlined text-secondary" data-icon="person">person</span>
+<span class="text-body-md font-body-md">Profile</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface hover:bg-surface-variant" href="#">
+<span class="material-symbols-outlined text-secondary" data-icon="checkroom">checkroom</span>
+<span class="text-body-md font-body-md">Looks</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface hover:bg-surface-variant" href="#">
+<span class="material-symbols-outlined text-secondary" data-icon="military_tech">military_tech</span>
+<span class="text-body-md font-body-md">Achievements</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface hover:bg-surface-variant" href="#">
+<span class="material-symbols-outlined text-secondary" data-icon="cached">cached</span>
+<span class="text-body-md font-body-md">Switch Avatar</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface hover:bg-surface-variant" href="#">
+<span class="material-symbols-outlined text-secondary" data-icon="settings">settings</span>
+<span class="text-body-md font-body-md">Settings</span>
+</a>
+</nav>
+</aside>
+<!-- Chat Log Side Panel (Simulated) -->
+<div class="absolute left-4 bottom-4 w-80 h-48 bg-surface-container-lowest pixel-window z-30 flex flex-col">
+<div class="bg-primary-container px-2 py-1 text-[10px] font-bold text-primary flex justify-between">
+<span>ONLINE (1)</span>
+<span class="material-symbols-outlined text-[12px]" data-icon="expand_more">expand_more</span>
+</div>
+<div class="flex-grow p-2 text-[10px] space-y-1 overflow-y-auto">
+<div class="text-secondary">• trader (you)</div>
+</div>
+<div class="p-1 bg-surface-container-high border-t border-outline-variant flex gap-1">
+<input class="flex-grow bg-surface-container border-0 text-[10px] py-1 px-2 pixel-inset focus:ring-0" placeholder="Message..." type="text"/>
+<button class="pixel-button px-3 text-[10px] font-bold text-on-primary">Send</button>
+</div>
+</div>
+<!-- Action Buttons (Floating) -->
+<div class="absolute top-4 left-4 space-y-2 z-40">
+<button class="pixel-button px-4 py-2 text-on-primary font-bold text-button-text bg-error-container text-white border-red-200">
+            LEAVE ROOM
+        </button>
+</div>
+</main>
+</div>
+<script>
+        function toggleNav() {
+            const nav = document.getElementById('navDrawer');
+            if (nav.classList.contains('hidden')) {
+                nav.classList.remove('hidden');
+                nav.classList.add('block');
+            } else {
+                nav.classList.remove('block');
+                nav.classList.add('hidden');
+            }
+        }
+
+        // Draggable window logic
+        const modal = document.getElementById('inventoryModal');
+        let isDragging = false;
+        let offset = { x: 0, y: 0 };
+
+        modal.querySelector('.bg-primary-container').addEventListener('mousedown', (e) => {
+            isDragging = true;
+            offset.x = e.clientX - modal.offsetLeft;
+            offset.y = e.clientY - modal.offsetTop;
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                modal.style.left = (e.clientX - offset.x) + 'px';
+                modal.style.top = (e.clientY - offset.y) + 'px';
+                modal.style.transform = 'none';
+            }
+        });
+
+        document.addEventListener('mouseup', () => {
+            isDragging = false;
+        });
+    </script>
+</body></html>

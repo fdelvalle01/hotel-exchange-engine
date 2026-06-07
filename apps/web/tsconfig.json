@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@hotel-exchange/assets-metadata": ["../../packages/assets-metadata/src/catalog.ts"],
+      "@hotel-exchange/shared": ["../../packages/shared/src/index.ts"],
+      "@hotel-exchange/room-engine": ["../../packages/room-engine/src/index.ts"]
+    }
+  },
+  "include": ["src", "vite.config.ts"]
+}
