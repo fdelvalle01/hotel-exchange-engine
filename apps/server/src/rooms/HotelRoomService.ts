@@ -40,6 +40,7 @@ export type ServiceResult<T> =
 export class HotelRoomService {
   private readonly users = new Map<string, UserRecord>();
   private readonly inventories = new Map<string, UserInventoryRecord>();
+  private readonly dbUserIdsBySessionId = new Map<string, string>();
   private readonly furniture: RoomFurniture[];
   private readonly chatMessages: ChatRecord[] = [];
 
@@ -55,7 +56,12 @@ export class HotelRoomService {
     this.furniture = [...initialFurniture];
   }
 
-  addUser(userId: string, username: string): UserRecord {
+  addUser(
+    userId: string,
+    username: string,
+    inventoryItems?: InventoryItemRecord[],
+    dbUserId?: string,
+  ): UserRecord {
     const sanitized = username.trim() || `Guest_${userId.slice(0, 6)}`;
     const user: UserRecord = {
       userId,
@@ -67,13 +73,21 @@ export class HotelRoomService {
     this.users.set(userId, user);
     this.inventories.set(userId, {
       userId,
-      items: this.createInitialInventoryForUser(sanitized),
+      items: inventoryItems
+        ? inventoryItems.map((item) => ({ ...item }))
+        : this.createInitialInventoryForUser(sanitized),
     });
+    if (dbUserId) {
+      this.dbUserIdsBySessionId.set(userId, dbUserId);
+    } else {
+      this.dbUserIdsBySessionId.delete(userId);
+    }
     return { ...user };
   }
 
   removeUser(userId: string): boolean {
     this.inventories.delete(userId);
+    this.dbUserIdsBySessionId.delete(userId);
     return this.users.delete(userId);
   }
 
@@ -84,6 +98,10 @@ export class HotelRoomService {
 
   getUserCount(): number {
     return this.users.size;
+  }
+
+  getDbUserIdForSession(userId: string): string | undefined {
+    return this.dbUserIdsBySessionId.get(userId);
   }
 
   createInitialInventoryForUser(username: string): InventoryItemRecord[] {

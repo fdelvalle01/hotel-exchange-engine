@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type {
   FurnitureCatalog,
   FurnitureCatalogItem,
@@ -12,6 +12,21 @@ import { EXCHANGE_LOBBY_01 } from '../src/data/roomModels';
 import { HotelRoom } from '../src/rooms/HotelRoom';
 import { HotelRoomState } from '../src/rooms/HotelRoomState';
 import { HotelRoomService } from '../src/rooms/HotelRoomService';
+
+const ORIGINAL_DATABASE_URL = process.env.DATABASE_URL;
+
+beforeAll(() => {
+  delete process.env.DATABASE_URL;
+});
+
+afterAll(() => {
+  if (ORIGINAL_DATABASE_URL) {
+    process.env.DATABASE_URL = ORIGINAL_DATABASE_URL;
+    return;
+  }
+
+  delete process.env.DATABASE_URL;
+});
 
 // Simple 5x5 room: row 1 has b at (1,1) and x at (3,1)
 const TEST_ROOM: RoomModel = {

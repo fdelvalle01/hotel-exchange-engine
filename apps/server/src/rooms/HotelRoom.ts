@@ -1,9 +1,7 @@
 import { Client, Room } from 'colyseus';
-import { FURNITURE_CATALOG } from '@hotel-exchange/assets-metadata';
 import { CMD, EVT } from '@hotel-exchange/shared';
 import type { MoveFurniturePayload, PickupFurniturePayload, PlaceFurniturePayload, RotateFurniturePayload } from '@hotel-exchange/shared';
 import type { RoomFurniture } from '@hotel-exchange/room-engine';
-import { createInitialFurniture } from '../data/initialRoomFurniture';
 import { EXCHANGE_LOBBY_01 } from '../data/roomModels';
 import { HotelRoomService } from './HotelRoomService';
 import {
@@ -14,6 +12,16 @@ import {
   RoomUser,
   UserInventoryState,
 } from './HotelRoomState';
+import {
+  createMemoryRoomBootstrap,
+  createMemoryUserBootstrap,
+  getPersistenceDisabledReason,
+  loadRoomBootstrap,
+  loadUserBootstrap,
+  shouldAttemptPersistenceDatabase,
+  type RoomBootstrap,
+  type UserBootstrap,
+} from './RoomPersistenceLoader';
 
 interface JoinOptions {
   username?: string;
@@ -33,52 +41,35 @@ export class HotelRoom extends Room<HotelRoomState> {
 
   onCreate() {
     this.setState(new HotelRoomState());
-    this.state.roomId = EXCHANGE_LOBBY_01.id;
-    this.state.roomCode = EXCHANGE_LOBBY_01.code;
 
-    const initialFurniture = createInitialFurniture(EXCHANGE_LOBBY_01, FURNITURE_CATALOG);
-    this.service = new HotelRoomService(EXCHANGE_LOBBY_01, FURNITURE_CATALOG, initialFurniture);
-    this.syncFurnitureState(initialFurniture);
+    if (!shouldAttemptPersistenceDatabase()) {
+      const bootstrap = createMemoryRoomBootstrap(getPersistenceDisabledReason());
+      this.applyRoomBootstrap(bootstrap);
+      this.registerMessageHandlers();
+      this.logRoomBootstrap(bootstrap);
+      return;
+    }
 
-    this.onMessage('MOVE_TO', (client: Client, msg: MoveToMsg) => {
-      this.handleMoveTo(client, msg);
-    });
-
-    this.onMessage('SEND_CHAT', (client: Client, msg: SendChatMsg) => {
-      this.handleSendChat(client, msg);
-    });
-
-    this.onMessage(CMD.PLACE_FURNITURE, (client: Client, msg: PlaceFurniturePayload) => {
-      this.handlePlaceFurniture(client, msg);
-    });
-
-    this.onMessage(CMD.PICKUP_FURNITURE, (client: Client, msg: PickupFurniturePayload) => {
-      this.handlePickupFurniture(client, msg);
-    });
-
-    this.onMessage(CMD.ROTATE_FURNITURE, (client: Client, msg: RotateFurniturePayload) => {
-      this.handleRotateFurniture(client, msg);
-    });
-
-    this.onMessage(CMD.MOVE_FURNITURE, (client: Client, msg: MoveFurniturePayload) => {
-      this.handleMoveFurniture(client, msg);
-    });
+    return this.createFromPersistence();
   }
 
   onJoin(client: Client, options: JoinOptions = {}) {
     const username = options.username?.trim() || `Guest_${client.sessionId.slice(0, 6)}`;
-    const record = this.service.addUser(client.sessionId, username);
 
-    const stateUser = new RoomUser();
-    stateUser.userId = record.userId;
-    stateUser.username = record.username;
-    stateUser.x = record.x;
-    stateUser.y = record.y;
-    stateUser.direction = record.direction;
-    this.state.users.set(client.sessionId, stateUser);
-    this.syncInventoryToState(client.sessionId);
+    if (!shouldAttemptPersistenceDatabase()) {
+      const bootstrap = createMemoryUserBootstrap(
+        {
+          sessionId: client.sessionId,
+          username,
+          fallbackInventory: (name) => this.service.createInitialInventoryForUser(name),
+        },
+        getPersistenceDisabledReason(),
+      );
+      this.applyUserBootstrap(client, bootstrap);
+      return;
+    }
 
-    console.log(`[HotelRoom] ${record.username} joined (${client.sessionId}) at (${record.x},${record.y})`);
+    return this.joinFromPersistence(client, username);
   }
 
   onLeave(client: Client) {
@@ -248,6 +239,98 @@ export class HotelRoom extends Room<HotelRoomState> {
 
   private sendError(client: Client, code: string, message: string) {
     client.send(EVT.ERROR_MESSAGE, { code, message });
+  }
+
+  private async createFromPersistence(): Promise<void> {
+    const bootstrap = await loadRoomBootstrap({ roomCode: EXCHANGE_LOBBY_01.code });
+    this.applyRoomBootstrap(bootstrap);
+    this.registerMessageHandlers();
+    this.logRoomBootstrap(bootstrap);
+  }
+
+  private async joinFromPersistence(client: Client, username: string): Promise<void> {
+    const bootstrap = await loadUserBootstrap({
+      sessionId: client.sessionId,
+      username,
+      fallbackInventory: (name) => this.service.createInitialInventoryForUser(name),
+    });
+    this.applyUserBootstrap(client, bootstrap);
+  }
+
+  private applyRoomBootstrap(bootstrap: RoomBootstrap) {
+    this.state.roomId = bootstrap.room.id;
+    this.state.roomCode = bootstrap.room.code;
+    this.service = new HotelRoomService(bootstrap.room, bootstrap.catalog, bootstrap.roomFurniture);
+    this.syncFurnitureState(bootstrap.roomFurniture);
+  }
+
+  private applyUserBootstrap(client: Client, bootstrap: UserBootstrap) {
+    const record = this.service.addUser(
+      client.sessionId,
+      bootstrap.username,
+      bootstrap.inventory,
+      bootstrap.dbUserId,
+    );
+
+    const stateUser = new RoomUser();
+    stateUser.userId = record.userId;
+    stateUser.username = record.username;
+    stateUser.x = record.x;
+    stateUser.y = record.y;
+    stateUser.direction = record.direction;
+    this.state.users.set(client.sessionId, stateUser);
+    this.syncInventoryToState(client.sessionId);
+    this.logUserBootstrap(bootstrap);
+
+    console.log(`[HotelRoom] ${record.username} joined (${client.sessionId}) at (${record.x},${record.y})`);
+  }
+
+  private registerMessageHandlers() {
+    this.onMessage('MOVE_TO', (client: Client, msg: MoveToMsg) => {
+      this.handleMoveTo(client, msg);
+    });
+
+    this.onMessage('SEND_CHAT', (client: Client, msg: SendChatMsg) => {
+      this.handleSendChat(client, msg);
+    });
+
+    this.onMessage(CMD.PLACE_FURNITURE, (client: Client, msg: PlaceFurniturePayload) => {
+      this.handlePlaceFurniture(client, msg);
+    });
+
+    this.onMessage(CMD.PICKUP_FURNITURE, (client: Client, msg: PickupFurniturePayload) => {
+      this.handlePickupFurniture(client, msg);
+    });
+
+    this.onMessage(CMD.ROTATE_FURNITURE, (client: Client, msg: RotateFurniturePayload) => {
+      this.handleRotateFurniture(client, msg);
+    });
+
+    this.onMessage(CMD.MOVE_FURNITURE, (client: Client, msg: MoveFurniturePayload) => {
+      this.handleMoveFurniture(client, msg);
+    });
+  }
+
+  private logRoomBootstrap(bootstrap: RoomBootstrap) {
+    if (bootstrap.source === 'db') {
+      console.log(`[Persistence] Loaded room ${bootstrap.room.code} from DB`);
+      return;
+    }
+
+    console.warn(
+      `[Persistence] Using in-memory fallback for room ${bootstrap.room.code}: ${bootstrap.reason ?? 'unknown reason'}`,
+    );
+  }
+
+  private logUserBootstrap(bootstrap: UserBootstrap) {
+    if (bootstrap.source === 'db') {
+      console.log(`[Persistence] Loaded inventory for ${bootstrap.username} from DB`);
+      return;
+    }
+
+    console.warn(
+      `[Persistence] Using in-memory inventory fallback for ${bootstrap.username}: ${bootstrap.reason ?? 'unknown reason'}`,
+    );
   }
 
   private syncFurnitureState(furnitureList: RoomFurniture[]) {

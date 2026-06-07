@@ -11,7 +11,7 @@ Este archivo registra el progreso del proyecto fase por fase, decisiones técnic
 |------|-----------|
 | Frontend | React + TypeScript + Vite + PixiJS |
 | Game server | Node.js 20 + TypeScript + Colyseus 0.15.x |
-| DB | PostgreSQL + node-postgres/pg (FASE 9A foundation; runtime en memoria) |
+| DB | PostgreSQL + node-postgres/pg (FASE 9B bootstrap inicial con fallback a memoria) |
 | Monorepo | npm workspaces |
 | Tests | Vitest 1.6.x |
 
@@ -1271,9 +1271,69 @@ npm run db:migrate --workspace=apps/server
 npm run db:seed --workspace=apps/server
 ```
 
+---
+
+### FASE 9B — Load Room State From DB (2026-06-07)
+**Estado:** Completada — bootstrap DB con fallback seguro a memoria
+
+#### Alcance implementado
+
+FASE 9B conecta el runtime inicial a PostgreSQL de forma incremental:
+
+- No se reimplementó `room-engine`.
+- No se cambió el protocolo Colyseus ni el schema público.
+- No se tocó Pixi/React UI.
+- No se persisten todavía `PLACE_FURNITURE`, `PICKUP_FURNITURE`, `ROTATE_FURNITURE` ni `MOVE_FURNITURE`.
+- No se implementó auth real, marketplace, catalog/shop ni catálogo UI.
+
+#### Runtime bootstrap
+
+| Archivo | Cambio |
+|---------|--------|
+| `apps/server/src/rooms/RoomPersistenceLoader.ts` | Nuevo loader: mapea filas DB a `RoomModel`, `FurnitureCatalog`, `RoomFurniture` e inventory runtime |
+| `apps/server/src/rooms/HotelRoom.ts` | `onCreate` carga `exchange_lobby_01` desde DB si `DATABASE_URL` está disponible; `onJoin` carga usuario/inventory por DB |
+| `apps/server/src/rooms/HotelRoomService.ts` | `addUser` acepta inventory pre-cargado y guarda `dbUserId` internamente sin cambiar `sessionId` runtime |
+
+Reglas clave:
+
+- Si no hay `DATABASE_URL`, DB falla o falta el room/catalog: se usa memoria y se loguea el motivo.
+- Si `room_furniture` está vacío, se mantiene el bootstrap DB de room/catalog pero se usa `createInitialFurniture(...)` para que el lobby siga poblado.
+- En join se busca/crea el user DB (`trader`, `broker`, etc.), se carga `user_inventory` por `dbUserId` y se publica en Colyseus bajo `sessionId`.
+- Si el inventory DB está vacío o falla, se usa el seed en memoria (`createInitialInventoryForUser`) y se mantiene `sessionId` como clave runtime.
+- `ownerUserId` runtime sigue siendo `sessionId` para furniture colocado durante la sesión; `dbUserId` queda separado en `HotelRoomService`.
+
+Logs agregados:
+
+```text
+[Persistence] Loaded room exchange_lobby_01 from DB
+[Persistence] Using in-memory fallback for room exchange_lobby_01: <reason>
+[Persistence] Loaded inventory for trader from DB
+[Persistence] Using in-memory inventory fallback for trader: <reason>
+```
+
+#### Tests
+
+Nuevo archivo `apps/server/tests/RoomPersistenceLoader.test.ts`:
+
+- Mapping de filas DB a catálogo, room, inventory y roomFurniture runtime.
+- Fallback a catálogo/room en memoria cuando el catálogo DB está vacío.
+- `loadRoomBootstrap` desde DB, fallback por error DB y fallback de `room_furniture` vacío a `initialRoomFurniture`.
+- `loadUserBootstrap` desde DB, creación de usuario faltante, fallback por inventory vacío y fallback por error DB.
+- `sessionId` se mantiene como ownership runtime aunque exista `dbUserId`.
+
+#### Verificación ejecutada
+
+- `npm run build --workspaces --if-present` → packages + server + web OK.
+- `npm run test --workspace @hotel-exchange/server` → 121 tests pasando + 1 smoke DB opcional saltado.
+- `npm run test --workspaces --if-present` → 170 tests pasando + 1 smoke DB opcional saltado.
+- DB local (`postgres://hotel_exchange:hotel_exchange@localhost:5432/hotel_exchange`):
+  - `npm run db:migrate --workspace=apps/server` → `001_initial_schema.sql` aplicado.
+  - `npm run db:seed --workspace=apps/server` → users=2, rooms=1, furnitureCatalog=5, userInventory=7, roomFurniture=0.
+  - `DATABASE_URL_TEST=... npm run test --workspace=apps/server -- tests/dbFoundation.test.ts` → 8/8 tests pasando, incluido smoke DB.
+
 #### Próxima fase
 
-FASE 9B: cargar estado inicial de room/inventory/furniture desde DB manteniendo server-authoritative gameplay y sin romper Place/Pickup/Rotate/Move.
+FASE 9C: persistir mutaciones de furniture (`PLACE_FURNITURE`, `PICKUP_FURNITURE`, `ROTATE_FURNITURE`, `MOVE_FURNITURE`) en DB, manteniendo el server como autoridad y cuidando compatibilidad con el estado Colyseus actual.
 
 ---
 

@@ -1,15 +1,15 @@
 services:
   postgres:
     image: postgres:16
-    container_name: hotel-exchange-postgres
+    container_name: hotel-exchange-engine-postgres
     environment:
-      POSTGRES_DB: hotel_exchange
-      POSTGRES_USER: hotel_exchange
-      POSTGRES_PASSWORD: hotel_exchange
+      POSTGRES_DB: hotel_exchange_engine
+      POSTGRES_USER: hotel_exchange_engine
+      POSTGRES_PASSWORD: hotel_exchange_engine
     ports:
-      - "5432:5432"
+      - "5434:5432"
     volumes:
-      - hotel_exchange_pgdata:/var/lib/postgresql/data
+      - hotel_exchange_engine_pgdata:/var/lib/postgresql/data
 
 volumes:
-  hotel_exchange_pgdata:
+  hotel_exchange_engine_pgdata:

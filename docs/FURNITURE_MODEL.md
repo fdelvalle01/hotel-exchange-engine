@@ -127,9 +127,9 @@ El runtime del juego solo consume PNG/WebP/atlas futuro y metadata propia. Nitro
 
 ---
 
-## DB mapping (FASE 9A)
+## DB mapping (FASE 9A/9B)
 
-FASE 9A agrega el schema PostgreSQL y los seeds, pero no conecta todavía el runtime de `HotelRoomService` a la DB. El juego sigue usando memoria para el estado activo hasta FASE 9B/9C.
+FASE 9A agrega el schema PostgreSQL y los seeds. FASE 9B conecta el bootstrap inicial del runtime a la DB con fallback a memoria, sin persistir todavía las mutaciones de gameplay.
 
 | Modelo runtime | Tabla PostgreSQL | Mapping |
 |----------------|------------------|---------|
@@ -141,15 +141,26 @@ FASE 9A agrega el schema PostgreSQL y los seeds, pero no conecta todavía el run
 Notas de FASE 9A:
 
 - `furniture_catalog.code` es la referencia estable usada por `room_furniture.catalog_code` y `user_inventory.catalog_code`.
-- `room_furniture` existe para la fase siguiente, pero no se seedéa todavía para no duplicar el furniture inicial que sigue naciendo en memoria.
+- `room_furniture` existe para las fases de persistencia, pero no se seedéa todavía.
 - `user_inventory` se seedéa con las mismas cantidades base que el inventario en memoria de `HotelRoomService`.
 - Los IDs DB son UUID determinísticos en los seeds para mantener UPSERT idempotente.
+
+Notas de FASE 9B:
+
+- `RoomPersistenceLoader.loadRoomBootstrap` carga `rooms`, `furniture_catalog` y `room_furniture` cuando `DATABASE_URL` existe y la DB responde.
+- Si falta `DATABASE_URL`, la DB falla, falta el room o `furniture_catalog` está vacío, el room vuelve al modelo/catálogo/furniture inicial en memoria.
+- Si `room_furniture` está vacío, se conserva el room/catalog DB y se usa `createInitialFurniture(...)` para que el lobby siga poblado.
+- `rooms.floor_map` es la fuente para `RoomModel.floorMap`; `width` y `height` se derivan del texto de `floor_map`; `wallMode` queda en `"normal"`.
+- `room_furniture.owner_user_id = NULL` se publica como `ownerUserId: "system"`.
+- `room_furniture.state` es JSONB en DB; el runtime usa `number`, por lo que el loader acepta `state`, `value` o `runtimeState` numérico y cae a `0`.
+- En join, la DB usa `dbUserId` para cargar `user_inventory`, pero Colyseus sigue publicando inventory y ownership runtime bajo `sessionId`.
+- `PLACE_FURNITURE`, `PICKUP_FURNITURE`, `ROTATE_FURNITURE` y `MOVE_FURNITURE` no escriben DB en FASE 9B.
 
 ---
 
 ## FASE 6 - Furniture inicial visual
 
-FASE 6 agrega furniture inicial en memoria, sin DB, inventory ni placement:
+FASE 6 agrega furniture inicial en memoria, sin DB, inventory ni placement. Desde FASE 9B esa lista sigue siendo el fallback cuando `DATABASE_URL` no existe/falla o cuando `room_furniture` está vacío:
 
 | Catalog code | Posicion | Footprint base | Bloquea movimiento |
 |--------------|----------|----------------|--------------------|
@@ -181,14 +192,13 @@ Decisiones:
 
 ## Inventory placeholder
 
-FASE 7 agrega inventario en memoria por usuario, sincronizado por Colyseus:
+FASE 7 agrega inventario en memoria por usuario, sincronizado por Colyseus. Desde FASE 9B el join intenta cargar `user_inventory` desde DB y cae al seed en memoria si no hay DB, falla la consulta o el inventory está vacío:
 
-- El inventario runtime no lee/escribe PostgreSQL todavía; FASE 9A solo prepara la tabla `user_inventory` y sus seeds.
-- El inventario no coloca furniture en sala todavía.
-- No hay decremento de cantidades, pickup, rotate ni marketplace.
+- El inventario runtime puede leer PostgreSQL durante el bootstrap de join.
+- El inventario runtime todavía no escribe PostgreSQL.
 - `HotelRoomState.inventories` usa `sessionId` como clave.
 - Cada `UserInventoryState` contiene items por `catalogCode` con `quantity`.
-- El seed se genera al hacer join y se valida contra `FURNITURE_CATALOG`.
+- El seed en memoria se genera al hacer join solo como fallback y se valida contra `FURNITURE_CATALOG`.
 
 Seeds actuales:
 
